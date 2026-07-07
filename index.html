@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reels Relay — Pipeline Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #12151c;
+    --panel: #1b1f2a;
+    --panel-border: #2a2f3d;
+    --text: #e8e6e1;
+    --muted: #8b92a5;
+    --amber: #f2a93b;
+    --cyan: #5eead4;
+    --red: #e2665b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .status-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    padding: 8px 14px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* Pipeline */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 28px 20px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage {
+    text-align: center;
+    position: relative;
+    padding: 0 8px;
+  }
+
+  .stage-icon {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 12px;
+    border-radius: 10px;
+    background: rgba(242, 169, 59, 0.1);
+    border: 1px solid rgba(242, 169, 59, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .stage-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stage-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .track {
+    position: absolute;
+    top: 21px;
+    left: 62%;
+    width: 76%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--panel-border), var(--panel-border));
+    z-index: 0;
+  }
+
+  .track::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+    animation: travel 3.2s linear infinite;
+  }
+
+  .stage:last-child .track { display: none; }
+
+  @keyframes travel {
+    0% { left: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+
+  @media (max-width: 720px) {
+    .pipeline { grid-template-columns: repeat(2, 1fr); gap: 28px 0; }
+    .track { display: none; }
+  }
+
+  /* Log */
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+
+  .log-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .log-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .entry {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .entry-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+
+  .entry-links {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .entry-links a {
+    color: var(--cyan);
+    text-decoration: none;
+    margin-right: 14px;
+  }
+
+  .entry-links a:hover { text-decoration: underline; }
+
+  .entry-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .empty {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    padding: 40px 20px;
+    border: 1px dashed var(--panel-border);
+    border-radius: 10px;
+  }
+
+  footer {
+    margin-top: 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Reels Relay</p>
+      <h1>Pipeline Dashboard</h1>
+    </div>
+    <div class="status-pill"><span class="dot"></span><span id="last-run">Loading status…</span></div>
+  </header>
+
+  <div class="pipeline">
+    <div class="stage">
+      <span class="stage-num">01</span>
+      <div class="stage-icon">📷</div>
+      <div class="stage-label">Instagram</div>
+      <div class="track"></div>
+    </div>
+    <div class="stage">
+      <span class="stage-num">02</span>
+      <div class="stage-icon">⬇</div>
+      <div class="stage-label">Download</div>
+      <div class="track"></div>
+    </div>
+    <div class="stage">
+      <span class="stage-num">03</span>
+      <div class="stage-icon">✎</div>
+      <div class="stage-label">AI Caption</div>
+      <div class="track"></div>
+    </div>
+    <div class="stage">
+      <span class="stage-num">04</span>
+      <div class="stage-icon">▶</div>
+      <div class="stage-label">YouTube</div>
+    </div>
+  </div>
+
+  <div class="log-header">
+    <h2>Upload history</h2>
+    <span class="log-meta" id="entry-count">— entries</span>
+  </div>
+
+  <div id="log-list"></div>
+
+  <footer>Runs daily via GitHub Actions · data/log.json is updated automatically</footer>
+
+</div>
+
+<script>
+  async function loadLog() {
+    const listEl = document.getElementById('log-list');
+    const lastRunEl = document.getElementById('last-run');
+    const countEl = document.getElementById('entry-count');
+
+    try {
+      const res = await fetch('data/log.json', { cache: 'no-store' });
+      const log = await res.json();
+
+      lastRunEl.textContent = log.last_run
+        ? `Last run: ${new Date(log.last_run).toLocaleString()}`
+        : 'No runs yet';
+
+      countEl.textContent = `${log.uploads.length} entr${log.uploads.length === 1 ? 'y' : 'ies'}`;
+
+      if (!log.uploads.length) {
+        listEl.innerHTML = '<div class="empty">No uploads yet. Once the daily workflow runs, published videos will show up here.</div>';
+        return;
+      }
+
+      listEl.innerHTML = log.uploads.map(u => `
+        <div class="entry">
+          <div>
+            <p class="entry-title">${escapeHtml(u.title)}</p>
+            <div class="entry-links">
+              <a href="${u.youtube_url}" target="_blank" rel="noopener">YouTube ↗</a>
+              <a href="${u.instagram_url}" target="_blank" rel="noopener">Instagram source ↗</a>
+            </div>
+          </div>
+          <div class="entry-time">${new Date(u.uploaded_at).toLocaleString()}</div>
+        </div>
+      `).join('');
+
+    } catch (e) {
+      lastRunEl.textContent = 'Status unavailable';
+      listEl.innerHTML = '<div class="empty">Could not load data/log.json. If you just deployed this, it will populate after the first workflow run.</div>';
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  loadLog();
+</script>
+</body>
+</html>
